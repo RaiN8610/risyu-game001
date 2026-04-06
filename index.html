@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>履修登録.EXE</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c10;
+  --bg2: #111318;
+  --bg3: #191c24;
+  --bg4: #1e2230;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.14);
+  --text: #e8eaf0;
+  --text2: #8b90a0;
+  --text3: #505468;
+  --accent: #4f7cff;
+  --accent-dim: rgba(79,124,255,0.15);
+  --accent-border: rgba(79,124,255,0.4);
+  --green: #3ecf8e;
+  --green-dim: rgba(62,207,142,0.12);
+  --red: #f56565;
+  --red-dim: rgba(245,101,101,0.12);
+  --amber: #f6ad55;
+  --amber-dim: rgba(246,173,85,0.12);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --cyan: #22d3ee;
+  --cyan-dim: rgba(34,211,238,0.12);
+  --pink: #f472b6;
+  --pink-dim: rgba(244,114,182,0.12);
+  --teal: #2dd4bf;
+  --teal-dim: rgba(45,212,191,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(79,124,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,124,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(10,12,16,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+.logo span { color: var(--accent); }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.term-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: 4px;
+  padding: 4px 10px;
+  letter-spacing: 0.5px;
+}
+
+.stats-bar { display: flex; gap: 20px; }
+.stat-item { text-align: center; }
+.stat-item .val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.stat-item .lbl {
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 0;
+  min-height: calc(100vh - 60px);
+}
+
+.left-panel {
+  padding: 1.5rem 2rem;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  max-height: calc(100vh - 60px);
+}
+
+.msg-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 1.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1.5;
+  transition: border-color 0.3s;
+  min-height: 46px;
+}
+.msg-box.success { border-left-color: var(--green); color: var(--green); }
+.msg-box.error   { border-left-color: var(--red);   color: var(--red);   }
+.msg-box.warn    { border-left-color: var(--amber);  color: var(--amber); }
+
+.section-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.timetable {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.tt-head {
+  display: grid;
+  grid-template-columns: 44px repeat(5, 1fr);
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.tt-head-cell {
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text3);
+  border-right: 1px solid var(--border);
+}
+.tt-head-cell:last-child { border-right: none; }
+
+.tt-row {
+  display: grid;
+  grid-template-columns: 44px repeat(5, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+.tt-row:last-child { border-bottom: none; }
+
+.tt-period-cell {
+  background: var(--bg3);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 2px;
+}
+.tt-period-cell .p-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+}
+.tt-period-cell .p-time {
+  font-size: 9px;
+  color: var(--text3);
+  margin-top: 1px;
+}
+
+.tt-cell {
+  border-right: 1px solid var(--border);
+  min-height: 72px;
+  padding: 3px;
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+.tt-cell:last-child { border-right: none; }
+.tt-cell:hover { background: rgba(255,255,255,0.02); }
+.tt-cell.empty:hover {
+  background: rgba(79,124,255,0.05);
+}
+.tt-cell.empty::after {
+  content: '+';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--text3);
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.tt-cell.empty:hover::after { opacity: 1; }
+
+.tt-course {
+  position: absolute;
+  inset: 3px;
+  border-radius: 5px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.tt-course:hover { opacity: 0.85; transform: scale(0.98); }
+.tt-course .tc-name { font-size: 10px; font-weight: 500; line-height: 1.35; margin-bottom: 2px; }
+.tt-course .tc-prof { font-size: 9px; opacity: 0.7; }
+.tt-course .tc-room { font-size: 8px; opacity: 0.5; margin-top: 1px; }
+
+/* ── ACTION BUTTONS ── */
+.actions { display: flex; gap: 10px; margin-bottom: 1.5rem; }
+.btn-confirm {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 24px;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+  letter-spacing: 0.3px;
+}
+.btn-confirm:hover { opacity: 0.85; }
+.btn-confirm:active { transform: scale(0.97); }
+.btn-reset {
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-reset:hover { background: var(--bg3); }
+
+/* ── RIGHT PANEL ── */
+.right-panel {
+  background: var(--bg2);
+  padding: 1.5rem;
+  overflow-y: auto;
+  max-height: calc(100vh - 60px);
+}
+
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.tab {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--text3);
+  cursor: pointer;
+  background: transparent;
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all 0.15s;
+}
+.tab:hover { border-color: var(--border2); color: var(--text2); }
+.tab.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.course-list { display: flex; flex-direction: column; gap: 6px; }
+
+.course-card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  background: var(--bg3);
+}
+.course-card:hover {
+  border-color: var(--border2);
+  background: var(--bg4);
+  transform: translateX(2px);
+}
+.course-card.registered {
+  border-color: var(--accent-border);
+  background: var(--accent-dim);
+}
+.course-card .cc-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 5px;
+  line-height: 1.4;
+}
+.course-card.registered .cc-name { color: var(--accent); }
+.cc-meta { display: flex; gap: 5px; flex-wrap: wrap; }
+.cc-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--text3);
+  border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+}
+.course-card.registered .cc-tag {
+  background: rgba(79,124,255,0.1);
+  color: rgba(79,124,255,0.8);
+  border-color: var(--accent-border);
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 1.75rem;
+  width: 400px;
+  max-width: 92vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modalIn 0.2s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-cat {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 6px;
+}
+.modal-name {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+.modal-desc {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.7;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.modal-rows { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1.25rem; }
+.modal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.modal-row:last-child { border-bottom: none; }
+.modal-row .mk { color: var(--text3); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.modal-row .mv { color: var(--text); font-weight: 500; }
+.modal-actions { display: flex; gap: 8px; }
+.btn-modal-reg {
+  flex: 1;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-modal-reg:hover { opacity: 0.85; }
+.btn-modal-drop {
+  flex: 1;
+  background: var(--red-dim);
+  color: var(--red);
+  border: 1px solid rgba(245,101,101,0.3);
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-modal-drop:hover { opacity: 0.8; }
+.btn-modal-close {
+  background: var(--bg3);
+  color: var(--text2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-modal-close:hover { background: var(--bg4); }
+
+/* ── UNIT BAR ── */
+.unit-bar-wrap { margin-bottom: 1.5rem; }
+.unit-bar-bg {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.unit-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+.unit-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── SLOT PICKER MODAL ── */
+.slot-picker-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+}
+.slot-picker-overlay.open { display: flex; }
+
+.slot-picker {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 1.5rem;
+  width: 460px;
+  max-width: 94vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  animation: modalIn 0.2s ease;
+}
+
+.slot-picker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.slot-picker-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.slot-picker-sub {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 1rem;
+}
+.slot-picker-close {
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+.slot-picker-close:hover { color: var(--text); }
+
+.picker-list { display: flex; flex-direction: column; gap: 6px; }
+
+.picker-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  background: var(--bg3);
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.picker-card:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-dim);
+  transform: translateX(3px);
+}
+.picker-card.conflict-card {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.picker-card.conflict-card:hover {
+  transform: none;
+  border-color: var(--border);
+  background: var(--bg3);
+}
+.picker-color-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.picker-info { flex: 1; min-width: 0; }
+.picker-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.picker-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.picker-tag {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--text3);
+  border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+}
+.picker-conflict-label {
+  font-size: 10px;
+  color: var(--amber);
+  font-family: 'JetBrains Mono', monospace;
+}
+.picker-empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text3);
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* color palette */
+.col-blue   { background: rgba(79,124,255,0.18); border-left: 3px solid var(--accent) !important; }
+.col-green  { background: rgba(62,207,142,0.15); border-left: 3px solid var(--green) !important; }
+.col-amber  { background: rgba(246,173,85,0.15); border-left: 3px solid var(--amber) !important; }
+.col-purple { background: rgba(167,139,250,0.15); border-left: 3px solid var(--purple) !important; }
+.col-cyan   { background: rgba(34,211,238,0.15); border-left: 3px solid var(--cyan) !important; }
+.col-pink   { background: rgba(244,114,182,0.15); border-left: 3px solid var(--pink) !important; }
+.col-teal   { background: rgba(45,212,191,0.15); border-left: 3px solid var(--teal) !important; }
+.col-red    { background: rgba(245,101,101,0.15); border-left: 3px solid var(--red) !important; }
+
+.col-blue .tc-name   { color: var(--accent); }
+.col-green .tc-name  { color: var(--green); }
+.col-amber .tc-name  { color: var(--amber); }
+.col-purple .tc-name { color: var(--purple); }
+.col-cyan .tc-name   { color: var(--cyan); }
+.col-pink .tc-name   { color: var(--pink); }
+.col-teal .tc-name   { color: var(--teal); }
+.col-red .tc-name    { color: var(--red); }
+
+.dot-blue   { background: var(--accent); }
+.dot-green  { background: var(--green); }
+.dot-amber  { background: var(--amber); }
+.dot-purple { background: var(--purple); }
+.dot-cyan   { background: var(--cyan); }
+.dot-pink   { background: var(--pink); }
+.dot-teal   { background: var(--teal); }
+.dot-red    { background: var(--red); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">履修登録<span>.EXE</span></div>
+  <div class="header-right">
+    <div class="stats-bar">
+      <div class="stat-item"><div class="val" id="h-units">0</div><div class="lbl">単位</div></div>
+      <div class="stat-item"><div class="val" id="h-count">0</div><div class="lbl">科目</div></div>
+      <div class="stat-item"><div class="val" id="h-slots">0</div><div class="lbl">コマ</div></div>
+    </div>
+    <div class="term-badge">2025年度 春学期</div>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT -->
+  <div class="left-panel">
+    <div class="msg-box" id="msg-box">履修登録システムへようこそ。時間割の空きマスをクリックして授業を選べます。右の科目一覧からも登録できます。</div>
+
+    <div class="unit-bar-wrap">
+      <div class="unit-label"><span>単位数</span><span id="unit-count-text">0 / 26単位</span></div>
+      <div class="unit-bar-bg"><div class="unit-bar-fill" id="unit-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-confirm" onclick="confirmReg()">登録を確定する →</button>
+      <button class="btn-reset" onclick="resetAll()">リセット</button>
+    </div>
+
+    <div class="section-title">時間割</div>
+    <div class="timetable">
+      <div class="tt-head">
+        <div class="tt-head-cell"></div>
+        <div class="tt-head-cell">月</div>
+        <div class="tt-head-cell">火</div>
+        <div class="tt-head-cell">水</div>
+        <div class="tt-head-cell">木</div>
+        <div class="tt-head-cell">金</div>
+      </div>
+      <div id="tt-body"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="section-title" style="margin-bottom:12px;">科目一覧</div>
+    <div class="filter-tabs" id="filter-tabs"></div>
+    <div class="course-list" id="course-list"></div>
+  </div>
+</main>
+
+<!-- COURSE DETAIL MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="overlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-cat" id="m-cat"></div>
+    <div class="modal-name" id="m-name"></div>
+    <div class="modal-desc" id="m-desc"></div>
+    <div class="modal-rows" id="m-rows"></div>
+    <div class="modal-actions" id="m-actions"></div>
+  </div>
+</div>
+
+<!-- SLOT PICKER MODAL -->
+<div class="slot-picker-overlay" id="slot-picker-overlay" onclick="slotPickerOverlayClick(event)">
+  <div class="slot-picker">
+    <div class="slot-picker-header">
+      <div class="slot-picker-title" id="sp-title"></div>
+      <button class="slot-picker-close" onclick="closeSlotPicker()">✕</button>
+    </div>
+    <div class="slot-picker-sub" id="sp-sub"></div>
+    <div class="picker-list" id="picker-list"></div>
+  </div>
+</div>
+
+<script>
+const DAYS = ['月','火','水','木','金'];
+const PERIODS = [
+  {label:'1限',time:'8:40-10:10'},
+  {label:'2限',time:'10:20-11:50'},
+  {label:'3限',time:'13:00-14:30'},
+  {label:'4限',time:'14:40-16:10'},
+  {label:'5限',time:'16:20-17:50'},
+];
+const MAX_UNITS = 26;
+
+const COURSES = [
+  // 数学・理科
+  {id:1,  name:'線形代数学I',              instructor:'田中 誠一',   credits:2, category:'数学・理科', color:'blue',   room:'理1-201', slots:[{d:0,p:0}], desc:'行列・ベクトル空間・線形写像の基礎理論。工学・情報科学の必須基盤。'},
+  {id:2,  name:'微分積分学II',              instructor:'山田 美咲',   credits:2, category:'数学・理科', color:'blue',   room:'理1-202', slots:[{d:1,p:1}], desc:'多変数関数の微分・重積分・曲線積分。理工系学部の必修科目。'},
+  {id:3,  name:'統計学基礎',               instructor:'松本 真理',   credits:2, category:'数学・理科', color:'blue',   room:'理1-301', slots:[{d:3,p:2}], desc:'確率論・統計的推定・検定の基礎。データ分析への入門。'},
+  {id:4,  name:'物理学基礎I',              instructor:'藤原 賢治',   credits:2, category:'数学・理科', color:'blue',   room:'理2-101', slots:[{d:0,p:1}], desc:'力学・波動・熱力学の基本法則。理工学部共通必修。'},
+  {id:5,  name:'化学基礎',                 instructor:'吉田 恵',     credits:2, category:'数学・理科', color:'blue',   room:'理2-201', slots:[{d:4,p:4}], desc:'原子・分子構造と化学反応の基礎。無機・有機化学への橋渡し。'},
+  {id:6,  name:'生命科学概論',             instructor:'杉山 健二',   credits:2, category:'数学・理科', color:'blue',   room:'理3-101', slots:[{d:2,p:3}], desc:'細胞生物学・遺伝学・進化論の入門。バイオ系の基礎。'},
+  {id:7,  name:'確率論',                   instructor:'橋本 清人',   credits:2, category:'数学・理科', color:'blue',   room:'理1-401', slots:[{d:1,p:3}], desc:'測度論的確率論の入門。確率変数・分布・大数の法則を学ぶ。'},
+  {id:8,  name:'環境科学入門',             instructor:'西田 哲夫',   credits:2, category:'数学・理科', color:'blue',   room:'環研101', slots:[{d:4,p:3}], desc:'地球温暖化・生態系・資源問題を科学的視点から考察する。'},
+  {id:55, name:'微分方程式',               instructor:'川口 正志',   credits:2, category:'数学・理科', color:'blue',   room:'理1-502', slots:[{d:2,p:0}], desc:'常微分方程式の解法と応用。物理・工学への数学的基盤。'},
+  {id:56, name:'物理学基礎II',             instructor:'白石 信一',   credits:2, category:'数学・理科', color:'blue',   room:'理2-102', slots:[{d:3,p:0}], desc:'電磁気学・光学・量子力学入門。物理学基礎Iの続編。'},
+  {id:57, name:'線形代数学II',             instructor:'田中 誠一',   credits:2, category:'数学・理科', color:'blue',   room:'理1-201', slots:[{d:0,p:2}], desc:'固有値・固有ベクトル・行列の対角化と応用。線形代数学Iの続編。'},
+  {id:58, name:'数値解析',                 instructor:'富永 耕平',   credits:2, category:'数学・理科', color:'blue',   room:'情報301', slots:[{d:1,p:0}], desc:'数値計算の誤差・補間・数値積分・常微分方程式の数値解法。'},
+
+  // 情報科学
+  {id:9,  name:'情報処理概論',             instructor:'鈴木 拓哉',   credits:2, category:'情報科学',   color:'green',  room:'情報101', slots:[{d:2,p:0}], desc:'コンピュータサイエンスの広範な入門。ハード・ソフト・ネットワーク。'},
+  {id:10, name:'アルゴリズムとデータ構造', instructor:'佐藤 健',     credits:2, category:'情報科学',   color:'green',  room:'情報201', slots:[{d:3,p:1}], desc:'ソート・探索・グラフアルゴリズムと配列・木・ハッシュ構造。'},
+  {id:11, name:'プログラミング演習I',      instructor:'木村 亮',     credits:2, category:'情報科学',   color:'green',  room:'PC室101', slots:[{d:3,p:2},{d:3,p:3}], desc:'Pythonによる基礎プログラミング演習。制御構造・関数・オブジェクト指向。'},
+  {id:12, name:'データサイエンス入門',     instructor:'前田 悟',     credits:2, category:'情報科学',   color:'green',  room:'情報301', slots:[{d:1,p:4}], desc:'pandas・matplotlib・scikit-learnによるデータ分析の実践。'},
+  {id:13, name:'コンピュータアーキテクチャ',instructor:'村田 一郎',  credits:2, category:'情報科学',   color:'green',  room:'情報401', slots:[{d:0,p:3}], desc:'CPU設計・メモリ階層・命令セットアーキテクチャの原理。'},
+  {id:14, name:'データベース概論',         instructor:'今井 聡',     credits:2, category:'情報科学',   color:'green',  room:'PC室201', slots:[{d:2,p:4}], desc:'リレーショナルモデル・SQL・正規化・トランザクション処理。'},
+  {id:15, name:'ネットワーク工学',         instructor:'石井 直樹',   credits:2, category:'情報科学',   color:'green',  room:'情報502', slots:[{d:4,p:1}], desc:'TCP/IP・HTTP・セキュリティの基礎。ネットワーク設計の実践。'},
+  {id:16, name:'機械学習基礎',             instructor:'長谷川 誠',   credits:2, category:'情報科学',   color:'green',  room:'情報601', slots:[{d:0,p:4}], desc:'回帰・分類・クラスタリング・ニューラルネットワークの基礎。'},
+  {id:59, name:'オペレーティングシステム', instructor:'榎本 裕之',   credits:2, category:'情報科学',   color:'green',  room:'情報202', slots:[{d:4,p:0}], desc:'プロセス・スレッド・メモリ管理・ファイルシステムの原理。'},
+  {id:60, name:'ソフトウェア工学',         instructor:'三浦 宏樹',   credits:2, category:'情報科学',   color:'green',  room:'PC室301', slots:[{d:2,p:1}], desc:'要件定義・設計・テスト・アジャイル開発の実践的手法。'},
+  {id:61, name:'情報セキュリティ',         instructor:'早川 潤',     credits:2, category:'情報科学',   color:'green',  room:'情報701', slots:[{d:1,p:2}], desc:'暗号理論・認証・サイバー攻撃と防御の基礎知識と実践。'},
+  {id:62, name:'人工知能概論',             instructor:'秋山 慎吾',   credits:2, category:'情報科学',   color:'green',  room:'情報801', slots:[{d:0,p:2}], desc:'探索・知識表現・自然言語処理・深層学習の全体像を俯瞰する。'},
+
+  // 社会科学
+  {id:17, name:'経済学入門',               instructor:'伊藤 克典',   credits:2, category:'社会科学',   color:'amber',  room:'経済201', slots:[{d:1,p:0}], desc:'ミクロ・マクロ経済学の基本概念。需要供給・GDP・金融政策。'},
+  {id:18, name:'法学概論',                 instructor:'渡辺 道子',   credits:2, category:'社会科学',   color:'amber',  room:'法学101', slots:[{d:2,p:3}], desc:'民法・刑法・憲法の基礎を体系的に理解する。法的思考を養う。'},
+  {id:19, name:'社会学概論',               instructor:'新井 彩乃',   credits:2, category:'社会科学',   color:'amber',  room:'社会201', slots:[{d:2,p:1}], desc:'社会構造・集団・制度・社会変動を科学的に分析する。'},
+  {id:20, name:'心理学概論',               instructor:'岡田 美穂',   credits:2, category:'社会科学',   color:'amber',  room:'心理101', slots:[{d:1,p:3}], desc:'知覚・学習・記憶・動機・社会的行動の心理学的理論。'},
+  {id:21, name:'国際関係論',               instructor:'山本 直樹',   credits:2, category:'社会科学',   color:'amber',  room:'総合201', slots:[{d:2,p:2}], desc:'国際政治の主要理論。現代の紛争・同盟・国際機関を分析する。'},
+  {id:22, name:'政治学概論',               instructor:'坂本 俊介',   credits:2, category:'社会科学',   color:'amber',  room:'社会301', slots:[{d:0,p:2}], desc:'民主主義・選挙制度・政党・行政の基礎理論と日本の政治。'},
+  {id:23, name:'経営学入門',               instructor:'竹内 律子',   credits:2, category:'社会科学',   color:'amber',  room:'経営101', slots:[{d:4,p:0}], desc:'組織論・マーケティング・財務・戦略の基礎。ビジネス思考を養う。'},
+  {id:24, name:'会計学基礎',               instructor:'清水 浩二',   credits:2, category:'社会科学',   color:'amber',  room:'経済301', slots:[{d:3,p:4}], desc:'簿記・財務諸表・管理会計の基礎。財務情報の読み方を習得する。'},
+  {id:63, name:'行政学概論',               instructor:'野口 恵美',   credits:2, category:'社会科学',   color:'amber',  room:'社会401', slots:[{d:0,p:3}], desc:'行政組織・公共政策・地方自治の理論と日本の行政実務。'},
+  {id:64, name:'マクロ経済学',             instructor:'伊藤 克典',   credits:2, category:'社会科学',   color:'amber',  room:'経済202', slots:[{d:3,p:0}], desc:'GDP・インフレ・失業・財政政策・金融政策の理論と実証分析。'},
+  {id:65, name:'社会保障論',               instructor:'平野 雅之',   credits:2, category:'社会科学',   color:'amber',  room:'社会502', slots:[{d:4,p:2}], desc:'年金・医療・介護・雇用保険の仕組みと福祉国家の国際比較。'},
+
+  // 人文科学
+  {id:25, name:'哲学概論',                 instructor:'中村 雅代',   credits:2, category:'人文科学',   color:'purple', room:'文学301', slots:[{d:4,p:0}], desc:'西洋哲学の主要思想。プラトン・カント・ニーチェを読む。'},
+  {id:26, name:'日本史概説',               instructor:'高橋 隆',     credits:2, category:'人文科学',   color:'purple', room:'文学101', slots:[{d:0,p:2}], desc:'古代から現代まで。政治・文化・対外関係の変遷を概観する。'},
+  {id:27, name:'倫理学',                   instructor:'石川 温子',   credits:2, category:'人文科学',   color:'purple', room:'文学201', slots:[{d:4,p:2}], desc:'功利主義・義務論・徳倫理学。現代の倫理問題を考察する。'},
+  {id:28, name:'芸術学概論',               instructor:'村上 京子',   credits:2, category:'人文科学',   color:'purple', room:'芸術101', slots:[{d:2,p:4}], desc:'美術・音楽・演劇・映像の理論と歴史。西洋と日本の比較。'},
+  {id:29, name:'西洋史概説',               instructor:'金子 正人',   credits:2, category:'人文科学',   color:'purple', room:'文学102', slots:[{d:1,p:2}], desc:'古代ギリシャから現代ヨーロッパまでの歴史的展開。'},
+  {id:30, name:'文化人類学',               instructor:'深澤 麻美',   credits:2, category:'人文科学',   color:'purple', room:'文学401', slots:[{d:3,p:0}], desc:'異文化理解・フィールドワーク・象徴体系の人類学的考察。'},
+  {id:31, name:'言語学入門',               instructor:'森田 光雄',   credits:2, category:'人文科学',   color:'purple', room:'文学501', slots:[{d:0,p:3}], desc:'音声・形態・統語・意味の言語学的分析。日本語と世界の言語。'},
+  {id:32, name:'文学概論',                 instructor:'宮崎 玲子',   credits:2, category:'人文科学',   color:'purple', room:'文学601', slots:[{d:2,p:0}], desc:'近現代文学の理論と批評。小説・詩・戯曲の読み方を学ぶ。'},
+  {id:66, name:'東洋史概説',               instructor:'横山 誠司',   credits:2, category:'人文科学',   color:'purple', room:'文学103', slots:[{d:1,p:4}], desc:'中国・インド・イスラーム世界の歴史。東西交流と文明の発展。'},
+  {id:67, name:'美術史概論',               instructor:'桑原 里奈',   credits:2, category:'人文科学',   color:'purple', room:'芸術201', slots:[{d:3,p:4}], desc:'古代から現代アートまで。西洋と日本の美術史を視覚資料で学ぶ。'},
+  {id:68, name:'日本語学概論',             instructor:'内田 涼子',   credits:2, category:'人文科学',   color:'purple', room:'文学502', slots:[{d:4,p:3}], desc:'日本語の音韻・文法・語彙・語用論。方言と標準語の比較研究。'},
+
+  // 外国語
+  {id:33, name:'英語コミュニケーションA',  instructor:'James Wilson',  credits:1, category:'外国語',    color:'cyan',   room:'語学201', slots:[{d:3,p:0}], desc:'日常・ビジネス英会話の実践演習。プレゼン・ディスカッション。'},
+  {id:34, name:'英語アカデミックライティング',instructor:'David Park', credits:1, category:'外国語',    color:'cyan',   room:'語学101', slots:[{d:3,p:4}], desc:'学術論文・レポートの英語表現。引用・要約・議論構成の技術。'},
+  {id:35, name:'フランス語I',              instructor:'Sophie Dubois', credits:1, category:'外国語',    color:'cyan',   room:'語学301', slots:[{d:4,p:1}], desc:'フランス語の発音・文法・基本表現。日常会話の習得。'},
+  {id:36, name:'ドイツ語I',               instructor:'Klaus Meyer',   credits:1, category:'外国語',    color:'cyan',   room:'語学401', slots:[{d:1,p:0}], desc:'ドイツ語の文法と基礎表現。自己紹介から旅行会話まで。'},
+  {id:37, name:'中国語I',                 instructor:'李 明',          credits:1, category:'外国語',    color:'cyan',   room:'語学501', slots:[{d:0,p:4}], desc:'現代中国語の発音（ピンイン）・文法・基本会話。'},
+  {id:38, name:'韓国語I',                 instructor:'金 ジュヒ',     credits:1, category:'外国語',    color:'cyan',   room:'語学601', slots:[{d:2,p:2}], desc:'ハングル文字・基礎文法・日常会話表現を習得する。'},
+  {id:39, name:'スペイン語I',             instructor:'Maria Garcia',  credits:1, category:'外国語',    color:'cyan',   room:'語学201', slots:[{d:4,p:2}], desc:'スペイン語圏の文化背景と基礎語学。ラテンアメリカを知る入口。'},
+  {id:69, name:'英語コミュニケーションB',  instructor:'Sarah Johnson', credits:1, category:'外国語',    color:'cyan',   room:'語学202', slots:[{d:0,p:1}], desc:'英語コミュニケーションAの続編。ディベート・交渉・プレゼン上級演習。'},
+  {id:70, name:'フランス語II',             instructor:'Sophie Dubois', credits:1, category:'外国語',    color:'cyan',   room:'語学302', slots:[{d:2,p:3}], desc:'フランス語Iの続編。日常会話・作文・読解の中級レベル演習。'},
+  {id:71, name:'中国語II',                instructor:'陳 麗',          credits:1, category:'外国語',    color:'cyan',   room:'語学502', slots:[{d:1,p:1}], desc:'中国語Iの続編。読み書き・会話の総合的な中級演習。'},
+  {id:72, name:'ロシア語I',               instructor:'Ivan Petrov',   credits:1, category:'外国語',    color:'cyan',   room:'語学701', slots:[{d:3,p:3}], desc:'キリル文字・発音・基礎文法。東欧文化の入口としてのロシア語。'},
+
+  // 保健・体育・その他
+  {id:40, name:'体育実技I',               instructor:'小林 健一',    credits:1, category:'保健・その他',color:'teal',  room:'体育館',  slots:[{d:0,p:3}], desc:'基礎的な運動能力の向上。球技・陸上・水泳から選択。'},
+  {id:41, name:'健康科学',                instructor:'大野 洋子',    credits:2, category:'保健・その他',color:'teal',  room:'総合301', slots:[{d:1,p:4}], desc:'生活習慣病・精神保健・スポーツ医学の基礎知識。'},
+  {id:42, name:'キャリアデザイン',         instructor:'中島 由美',    credits:1, category:'保健・その他',color:'teal',  room:'総合401', slots:[{d:0,p:4}], desc:'自己分析・就活準備・ライフプランニングの実践講義。'},
+  {id:43, name:'ボランティア論',           instructor:'上田 浩司',    credits:1, category:'保健・その他',color:'teal',  room:'総合501', slots:[{d:4,p:4}], desc:'市民社会とNPO・ボランティア活動の理論と実践。'},
+  {id:73, name:'体育実技II',              instructor:'笠原 明彦',    credits:1, category:'保健・その他',color:'teal',  room:'体育館',  slots:[{d:2,p:1}], desc:'体育実技Iの続編。チームスポーツと体力向上プログラム。'},
+  {id:74, name:'スタートアップ論',         instructor:'森下 敦',      credits:2, category:'保健・その他',color:'teal',  room:'総合601', slots:[{d:4,p:1}], desc:'起業の基礎知識。ビジネスモデル・資金調達・MVP開発の実践。'},
+  {id:75, name:'情報リテラシー',           instructor:'宮川 奈々',    credits:1, category:'保健・その他',color:'teal',  room:'PC室401', slots:[{d:1,p:3}], desc:'情報の収集・評価・活用・著作権・個人情報の基礎を学ぶ。'},
+
+  // 理工専門
+  {id:44, name:'電気回路基礎',             instructor:'岩田 雄太',    credits:2, category:'理工専門',   color:'red',    room:'工学201', slots:[{d:2,p:1}], desc:'抵抗・コンデンサ・コイルとキルヒホッフの法則。交流回路の解析。'},
+  {id:45, name:'材料力学',                 instructor:'原田 光雄',    credits:2, category:'理工専門',   color:'red',    room:'工学301', slots:[{d:3,p:1}], desc:'応力・ひずみ・曲げ・ねじりの解析。構造物設計の基礎。'},
+  {id:46, name:'流体力学基礎',             instructor:'浜田 博',      credits:2, category:'理工専門',   color:'red',    room:'工学401', slots:[{d:1,p:2}], desc:'流体の運動方程式・ベルヌーイの定理・粘性流れ。'},
+  {id:47, name:'熱工学',                   instructor:'池田 誠一',    credits:2, category:'理工専門',   color:'red',    room:'工学501', slots:[{d:4,p:3}], desc:'熱力学第一・第二法則、カルノーサイクル、エンジン効率。'},
+  {id:48, name:'信号処理',                 instructor:'宮本 洋平',    credits:2, category:'理工専門',   color:'red',    room:'工学601', slots:[{d:0,p:1}], desc:'フーリエ変換・サンプリング・フィルタ設計の基礎理論と応用。'},
+  {id:76, name:'制御工学基礎',             instructor:'片岡 正義',    credits:2, category:'理工専門',   color:'red',    room:'工学201', slots:[{d:3,p:3}], desc:'フィードバック制御・伝達関数・PID制御の基礎理論と設計法。'},
+  {id:77, name:'構造力学',                 instructor:'大沼 和彦',    credits:2, category:'理工専門',   color:'red',    room:'工学302', slots:[{d:0,p:0}], desc:'骨組み構造の力の伝達・変形解析。建築・土木工学の基礎。'},
+  {id:78, name:'電子回路',                 instructor:'本田 一浩',    credits:2, category:'理工専門',   color:'red',    room:'工学701', slots:[{d:2,p:2}], desc:'半導体・トランジスタ・オペアンプ・デジタル回路の基礎。'},
+
+  // 文系専門
+  {id:49, name:'メディア論',               instructor:'福田 恵子',    credits:2, category:'文系専門',   color:'pink',   room:'文学801', slots:[{d:2,p:3}], desc:'新聞・テレビ・SNSの歴史と社会的影響。メディアリテラシーを養う。'},
+  {id:50, name:'ジェンダー論',             instructor:'小川 さくら',  credits:2, category:'文系専門',   color:'pink',   room:'文学901', slots:[{d:4,p:1}], desc:'性差・フェミニズム・クィア理論の現代的展開。'},
+  {id:51, name:'観光学概論',               instructor:'浅田 修一',    credits:2, category:'文系専門',   color:'pink',   room:'社会401', slots:[{d:0,p:2}], desc:'観光の経済・文化・持続可能性。インバウンド政策と地域振興。'},
+  {id:52, name:'教育学概論',               instructor:'菊池 裕子',    credits:2, category:'文系専門',   color:'pink',   room:'教育101', slots:[{d:1,p:3}], desc:'教育哲学・学習理論・日本の教育制度の歴史的変遷。'},
+  {id:53, name:'スポーツ科学',             instructor:'安田 浩一',    credits:2, category:'文系専門',   color:'pink',   room:'体育201', slots:[{d:3,p:3}], desc:'運動生理学・スポーツ心理学・コーチング理論の基礎。'},
+  {id:54, name:'宗教学概論',               instructor:'田村 正道',    credits:2, category:'文系専門',   color:'pink',   room:'文学701', slots:[{d:2,p:4}], desc:'世界の主要宗教（仏教・キリスト教・イスラーム）の教義と文化。'},
+  {id:79, name:'コミュニティデザイン',     instructor:'谷川 幸恵',    credits:2, category:'文系専門',   color:'pink',   room:'社会502', slots:[{d:0,p:4}], desc:'地域課題の解決策をデザイン思考で考える。実践型フィールドワーク。'},
+  {id:80, name:'比較文化論',               instructor:'中田 奈々子',  credits:2, category:'文系専門',   color:'pink',   room:'文学802', slots:[{d:4,p:4}], desc:'日本文化と世界の文化を比較し、異文化理解と自己理解を深める。'},
+  {id:81, name:'心理カウンセリング論',     instructor:'内藤 香澄',    credits:2, category:'文系専門',   color:'pink',   room:'心理201', slots:[{d:1,p:1}], desc:'傾聴・共感・カウンセリング技法の基礎。心理的支援の理論と実践。'},
+];
+
+let registered = new Set();
+let modalCourse = null;
+let activeFilter = 'すべて';
+
+function getCategories() {
+  return ['すべて', ...new Set(COURSES.map(c => c.category))];
+}
+
+function renderFilters() {
+  const el = document.getElementById('filter-tabs');
+  el.innerHTML = getCategories().map(cat =>
+    `<div class="tab${cat===activeFilter?' active':''}" onclick="setFilter('${cat}')">${cat}</div>`
+  ).join('');
+}
+
+function setFilter(cat) {
+  activeFilter = cat;
+  renderFilters();
+  renderCourseList();
+}
+
+function getRegisteredStats() {
+  const regs = COURSES.filter(c => registered.has(c.id));
+  return {
+    units: regs.reduce((s,c) => s+c.credits, 0),
+    count: regs.length,
+    slots: regs.reduce((s,c) => s+c.slots.length, 0),
+  };
+}
+
+function updateStats() {
+  const s = getRegisteredStats();
+  document.getElementById('h-units').textContent = s.units;
+  document.getElementById('h-count').textContent = s.count;
+  document.getElementById('h-slots').textContent = s.slots;
+  document.getElementById('unit-count-text').textContent = `${s.units} / ${MAX_UNITS}単位`;
+  const pct = Math.min(100, (s.units / MAX_UNITS) * 100);
+  document.getElementById('unit-bar').style.width = pct + '%';
+  const bar = document.getElementById('unit-bar');
+  if (s.units >= MAX_UNITS) bar.style.background = 'var(--red)';
+  else if (s.units >= MAX_UNITS * 0.8) bar.style.background = 'var(--amber)';
+  else bar.style.background = 'var(--accent)';
+}
+
+function renderTimetable() {
+  const body = document.getElementById('tt-body');
+  body.innerHTML = PERIODS.map((p,pi) => {
+    const cells = DAYS.map((d,di) => {
+      const course = COURSES.find(c => registered.has(c.id) && c.slots.some(s => s.d===di && s.p===pi));
+      if (course) {
+        return `<div class="tt-cell" onclick="openModal(${course.id})">
+          <div class="tt-course col-${course.color}">
+            <div class="tc-name">${course.name}</div>
+            <div class="tc-prof">${course.instructor}</div>
+            <div class="tc-room">${course.room}</div>
+          </div></div>`;
+      }
+      // Empty cell — clicking opens slot picker
+      return `<div class="tt-cell empty" onclick="openSlotPicker(${di},${pi})"></div>`;
+    }).join('');
+    return `<div class="tt-row">
+      <div class="tt-period-cell"><div class="p-num">${p.label}</div><div class="p-time">${p.time.replace('-','–')}</div></div>
+      ${cells}
+    </div>`;
+  }).join('');
+}
+
+function renderCourseList() {
+  const list = document.getElementById('course-list');
+  const filtered = activeFilter === 'すべて' ? COURSES : COURSES.filter(c => c.category === activeFilter);
+  list.innerHTML = filtered.map(c => {
+    const reg = registered.has(c.id);
+    const slotStr = c.slots.map(s => DAYS[s.d]+(s.p+1)+'限').join('・');
+    return `<div class="course-card${reg?' registered':''}" onclick="openModal(${c.id})">
+      <div class="cc-name">${c.name}</div>
+      <div class="cc-meta">
+        <span class="cc-tag">${c.credits}単位</span>
+        <span class="cc-tag">${slotStr}</span>
+        <span class="cc-tag">${c.instructor}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function checkConflict(course) {
+  for (const s of course.slots) {
+    const conflict = COURSES.find(c =>
+      c.id !== course.id && registered.has(c.id) && c.slots.some(cs => cs.d===s.d && cs.p===s.p)
+    );
+    if (conflict) return conflict;
+  }
+  return null;
+}
+
+// ── SLOT PICKER ────────────────────────────────────────────────
+function openSlotPicker(dayIdx, periodIdx) {
+  const dayLabel = DAYS[dayIdx];
+  const periodLabel = PERIODS[periodIdx].label;
+  const timeLabel = PERIODS[periodIdx].time.replace('-','–');
+
+  document.getElementById('sp-title').textContent = `${dayLabel}曜 ${periodLabel} の授業を選択`;
+  document.getElementById('sp-sub').textContent = `時間帯: ${timeLabel}`;
+
+  // Find courses that have a slot in this day/period
+  const candidates = COURSES.filter(c => c.slots.some(s => s.d===dayIdx && s.p===periodIdx));
+
+  const list = document.getElementById('picker-list');
+  if (candidates.length === 0) {
+    list.innerHTML = `<div class="picker-empty">この時間帯に開講されている授業はありません</div>`;
+  } else {
+    list.innerHTML = candidates.map(c => {
+      const isReg = registered.has(c.id);
+      const conflict = !isReg && checkConflict(c);
+      // Already registered in this slot
+      if (isReg) return ''; // skip already-registered courses (shown in timetable)
+      const conflictLabel = conflict
+        ? `<span class="picker-conflict-label">⚠ 「${conflict.name}」と重複</span>`
+        : '';
+      const cardClass = conflict ? 'picker-card conflict-card' : 'picker-card';
+      const onclick = conflict ? '' : `onclick="registerFromPicker(${c.id})"`;
+      return `<div class="${cardClass}" ${onclick}>
+        <div class="picker-color-dot dot-${c.color}"></div>
+        <div class="picker-info">
+          <div class="picker-name">${c.name}</div>
+          <div class="picker-meta">
+            <span class="picker-tag">${c.credits}単位</span>
+            <span class="picker-tag">${c.category}</span>
+            <span class="picker-tag">${c.instructor}</span>
+            <span class="picker-tag">${c.room}</span>
+            ${conflictLabel}
+          </div>
+        </div>
+      </div>`;
+    }).filter(Boolean).join('');
+
+    if (!list.innerHTML.trim()) {
+      list.innerHTML = `<div class="picker-empty">この時間帯の授業はすべて登録済みです</div>`;
+    }
+  }
+
+  document.getElementById('slot-picker-overlay').classList.add('open');
+}
+
+function closeSlotPicker() {
+  document.getElementById('slot-picker-overlay').classList.remove('open');
+}
+
+function slotPickerOverlayClick(e) {
+  if (e.target === document.getElementById('slot-picker-overlay')) closeSlotPicker();
+}
+
+function registerFromPicker(id) {
+  const c = COURSES.find(x => x.id===id);
+  const units = getRegisteredStats().units;
+  if (units + c.credits > MAX_UNITS) {
+    setMsg(`⚠ 単位上限（${MAX_UNITS}単位）を超えます。他の科目を取り消してから登録してください。`, 'error');
+    closeSlotPicker(); return;
+  }
+  registered.add(id);
+  setMsg(`✓ 「${c.name}」を登録しました。`, 'success');
+  refresh();
+  closeSlotPicker();
+}
+
+// ── COURSE DETAIL MODAL ─────────────────────────────────────────
+function openModal(id) {
+  modalCourse = COURSES.find(c => c.id===id);
+  const c = modalCourse;
+  const reg = registered.has(c.id);
+  document.getElementById('m-cat').textContent = c.category;
+  document.getElementById('m-name').textContent = c.name;
+  document.getElementById('m-desc').textContent = c.desc;
+
+  const slotStr = c.slots.map(s => DAYS[s.d]+'曜'+(s.p+1)+'限 ('+PERIODS[s.p].time+')').join('・');
+  document.getElementById('m-rows').innerHTML = [
+    ['担当教員', c.instructor],
+    ['単位数',   c.credits+'単位'],
+    ['開講曜限', slotStr],
+    ['教室',     c.room],
+    ['分野',     c.category],
+  ].map(([k,v]) => `<div class="modal-row"><span class="mk">${k}</span><span class="mv">${v}</span></div>`).join('');
+
+  const actions = document.getElementById('m-actions');
+  if (!reg) {
+    actions.innerHTML = `<button class="btn-modal-reg" onclick="register(${c.id})">履修登録する</button><button class="btn-modal-close" onclick="closeModal()">閉じる</button>`;
+  } else {
+    actions.innerHTML = `<button class="btn-modal-drop" onclick="drop(${c.id})">履修を取り消す</button><button class="btn-modal-close" onclick="closeModal()">閉じる</button>`;
+  }
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function overlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function setMsg(txt, type='') {
+  const el = document.getElementById('msg-box');
+  el.textContent = txt;
+  el.className = 'msg-box' + (type ? ' '+type : '');
+}
+
+function register(id) {
+  const c = COURSES.find(x => x.id===id);
+  const conflict = checkConflict(c);
+  if (conflict) {
+    setMsg(`⚠ 「${conflict.name}」と時間が重複しています。先に取り消してから登録してください。`, 'warn');
+    closeModal(); return;
+  }
+  const units = getRegisteredStats().units;
+  if (units + c.credits > MAX_UNITS) {
+    setMsg(`⚠ 単位上限（${MAX_UNITS}単位）を超えます。他の科目を取り消してから登録してください。`, 'error');
+    closeModal(); return;
+  }
+  registered.add(id);
+  setMsg(`✓ 「${c.name}」を登録しました。`, 'success');
+  refresh(); closeModal();
+}
+
+function drop(id) {
+  const c = COURSES.find(x => x.id===id);
+  registered.delete(id);
+  setMsg(`「${c.name}」の履修を取り消しました。`);
+  refresh(); closeModal();
+}
+
+function resetAll() {
+  registered.clear();
+  setMsg('履修登録をリセットしました。時間割の空きマスや科目カードをクリックして登録できます。');
+  refresh();
+}
+
+function confirmReg() {
+  const s = getRegisteredStats();
+  if (s.count === 0) { setMsg('まだ科目が登録されていません。', 'warn'); return; }
+  const names = COURSES.filter(c => registered.has(c.id)).map(c => c.name).join('、');
+  setMsg(`✓ 登録確定！ ${s.count}科目・${s.units}単位：${names}`, 'success');
+}
+
+function refresh() {
+  renderTimetable();
+  renderCourseList();
+  updateStats();
+}
+
+renderFilters();
+refresh();
+</script>
+
+<!-- ゲーム化済み 完成版（そのまま使えます） -->
+
+<script>
+// ===== 追加：必修＆難易度 自動付与（簡易版） =====
+COURSES.forEach(c => {
+  if (c.required === undefined) {
+    c.required = (
+      c.category === '数学・理科' ||
+      c.category === '情報科学'
+    );
+  }
+
+  if (c.difficulty === undefined) {
+    if (c.category === '理工専門') c.difficulty = 3;
+    else if (c.category === '情報科学') c.difficulty = 2;
+    else c.difficulty = 1;
+  }
+});
+
+// ===== スコア付き confirmReg =====
+function confirmReg() {
+  const regs = COURSES.filter(c => registered.has(c.id));
+  const units = regs.reduce((s,c)=>s+c.credits,0);
+
+  if (units < 14) {
+    setMsg('⚠ 単位が足りません（14単位以上必要）', 'error');
+    return;
+  }
+  if (units > 22) {
+    setMsg('⚠ 単位が多すぎます（22単位以下にしてください）', 'error');
+    return;
+  }
+
+  let score = 0;
+
+  score += 40;
+
+  const requiredCount = regs.filter(c => c.required).length;
+  score += Math.min(requiredCount * 5, 30);
+
+  if (units >= 17 && units <= 19) score += 20;
+
+  const hardCount = regs.filter(c => c.difficulty === 3).length;
+  if (hardCount >= 4) score += 15;
+
+  if (requiredCount >= 5 && hardCount >= 3) score += 10;
+
+  let rank = 'C';
+  if (score >= 90) rank = 'S';
+  else if (score >= 75) rank = 'A';
+  else if (score >= 55) rank = 'B';
+
+  setMsg(`🎉 結果：${rank}評価（${score}点）`, 'success');
+}
+
+// ===== UIタグ反映 =====
+const _renderCourseList = renderCourseList;
+renderCourseList = function() {
+  const list = document.getElementById('course-list');
+  const filtered = activeFilter === 'すべて' ? COURSES : COURSES.filter(c => c.category === activeFilter);
+
+  list.innerHTML = filtered.map(c => {
+    const reg = registered.has(c.id);
+    const slotStr = c.slots.map(s => DAYS[s.d]+(s.p+1)+'限').join('・');
+
+    return `<div class="course-card${reg?' registered':''}" onclick="openModal(${c.id})">
+      <div class="cc-name">${c.name}</div>
+      <div class="cc-meta">
+        <span class="cc-tag">${c.credits}単位</span>
+        <span class="cc-tag">${slotStr}</span>
+        ${c.required ? '<span class="cc-tag" style="color:red">必修</span>' : ''}
+        <span class="cc-tag">${'●'.repeat(c.difficulty)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+refresh();
+</script>
+
+</body>
+</html>
